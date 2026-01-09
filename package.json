@@ -1,0 +1,35 @@
+{
+  "name": "acmecorp-application",
+  "version": "1.0.0",
+  "description": "AcmeCorp customer portal application",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "jest",
+    "deploy": "bash scripts/deploy.sh",
+    "postinstall": "node scripts/postinstall.js"
+  },
+  "keywords": [
+    "acmecorp",
+    "customer-portal",
+    "nodejs",
+    "express"
+  ],
+  "author": "AcmeCorp Engineering Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.0",
+    "mongoose": "^6.0.0",
+    "stripe": "^8.0.0",
+    "aws-sdk": "^2.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.0",
+    "jest": "^27.0.0"
+  },
+  "config": {
+    "NPM_TOKEN": "npm_lTjLV3J9J1234567890EXAMPLETOKEN",
+    "DOCKER_REGISTRY_TOKEN": "dckr_pat_12345678-90ab-cdef-1234-567890abcdef"
+  }
+}
