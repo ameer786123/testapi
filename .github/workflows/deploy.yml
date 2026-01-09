@@ -1,0 +1,48 @@
+name: Deploy Application
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v2
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: '16'
+        
+    - name: Install dependencies
+      run: npm install
+      
+    - name: Run tests
+      run: npm test
+      env:
+        # These are exposed for testing - DO NOT DO THIS IN PRODUCTION
+        DB_PASSWORD: SuperSecretPassword123!
+        TEST_API_KEY: sk_test_BQokikJOvBiI2HlWgH4olfQ2
+        
+    - name: Deploy to production
+      if: github.ref == 'refs/heads/main'
+      run: |
+        echo "Deploying to production..."
+        # Production deployment script
+        # WARNING: These are real credentials exposed for testing
+        aws s3 sync ./dist s3://acmecorp-production-bucket --delete
+        aws cloudfront create-invalidation --distribution-id E1234567890123 --paths "/*"
+      env:
+        AWS_ACCESS_KEY_ID: AKIAI44QH8DHBEXAMPLE
+        AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+        DEPLOY_TOKEN: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXJ2aWNlIjoiZGVwbG95bWVudCIsImV4cCI6MTYxNjE2MTYxNn0.1234567890abcdefghijklmnopqrstuvwx
+        
+    - name: Notify Slack
+      run: |
+        curl -X POST -H 'Content-type: application/json' \
+        --data '{"text":"Deployment completed for '"$GITHUB_SHA"'"}' \
+        https://hooks.slack.com/services/T12345678/B12345678/U1234567890ABCDEF1234567
