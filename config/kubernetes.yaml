@@ -1,0 +1,90 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: acmecorp-secrets
+  namespace: production
+type: Opaque
+data:
+  # Base64 encoded secrets (WARNING: These are real values exposed for testing!)
+  database-password: UzNjdXJlUEBzc3cwcmRfRjByX1ByMGR1Y3QxMG4h
+  jwt-secret: UzNjcjN0SzN5RjBySldUVDBrM25UaDR0U2gwdWxkTjN2M3JCNEhkYzBkM2Q=
+  stripe-secret-key: c2tfbGl2ZV9hRTVxSDlHeGpuR3ZNbFBkUWZSdFl1SW9Ma0hqR2ZEc0FxV2U=
+  aws-access-key-id: QUtJQVpYWVdWVVRTUlFQT05NTEs=
+  aws-secret-access-key: SjdkbW5oZ3l0ZnI0NWVkY3hzd3FhMTIzenNld3FhNTY3dWptaTk4dWhi
+  sendgrid-api-key: U0cudlRGSGJuR3BSclPXNz5CQ3RQRDVrVncuSHF6cHZ3ZVJUeXVpb0xLSkhnZkRzQXF3ZXJ0eXVpb3Bhc2RmZ2hqa2x6eGN2Yj0=
+  github-client-secret: MDk4NzY1NDMyMXp5eHd2dTA5ODc2NTQzMjF6eXh3dnUwOTg3NjU0MzIxenk=
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: acmecorp-config
+  namespace: production
+data:
+  database-host: "prod-db.acmecorp.internal"
+  database-user: "acme_prod_user"
+  aws-region: "us-west-2"
+  stripe-publishable-key: "pk_live_pLkOjNhBgVmCdXeSwQaZtYuIoLkHjGfDsAqWe"
+  
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acmecorp-app
+  namespace: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: acmecorp-app
+  template:
+    metadata:
+      labels:
+        app: acmecorp-app
+    spec:
+      containers:
+      - name: app
+        image: acmecorp/app:latest
+        env:
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: acmecorp-config
+              key: database-host
+        - name: DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: acmecorp-config
+              key: database-user
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: acmecorp-secrets
+              key: database-password
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: acmecorp-secrets
+              key: jwt-secret
+        - name: STRIPE_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: acmecorp-secrets
+              key: stripe-secret-key
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: acmecorp-secrets
+              key: aws-access-key-id
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: acmecorp-secrets
+              key: aws-secret-access-key
+        - name: SENDGRID_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: acmecorp-secrets
+              key: sendgrid-api-key
+        ports:
+        - containerPort: 3000
